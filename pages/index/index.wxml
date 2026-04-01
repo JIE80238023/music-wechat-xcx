@@ -1,0 +1,63 @@
+<!-- pages/index/index.wxml -->
+<view class="container">
+  <!-- 背景装饰 -->
+  <view class="bg-orb orb1"></view>
+  <view class="bg-orb orb2"></view>
+
+  <!-- Logo区域 -->
+  <view class="logo-area">
+    <view class="logo-icon">
+      <text class="logo-emoji">🎵</text>
+    </view>
+    <text class="app-title">点歌台</text>
+    <text class="app-subtitle">多人实时点歌 · 投票置顶</text>
+  </view>
+
+  <!-- 角色选择 -->
+  <view class="role-section">
+    <text class="section-label">选择你的身份</text>
+
+    <view class="role-card" bindtap="chooseRole" data-role="host">
+      <view class="role-icon-wrap host-icon">
+        <text class="role-icon">🎛️</text>
+      </view>
+      <view class="role-info">
+        <text class="role-name">主控端</text>
+        <text class="role-desc">控制播放 · 管理队列 · 连接音箱</text>
+      </view>
+      <view class="role-arrow">›</view>
+    </view>
+
+    <view class="role-card" bindtap="chooseRole" data-role="client">
+      <view class="role-icon-wrap client-icon">
+        <text class="role-icon">🎤</text>
+      </view>
+      <view class="role-info">
+        <text class="role-name">点歌端</text>
+        <text class="role-desc">搜索点歌 · 投票置顶 · 多人互动</text>
+      </view>
+      <view class="role-arrow">›</view>
+    </view>
+  </view>
+
+  <!-- 昵称输入弹窗 -->
+  <view class="modal-mask" wx:if="{{showInput}}" bindtap="cancelInput">
+    <view class="modal-box" catchtap="noop">
+      <text class="modal-title">设置昵称</text>
+      <text class="modal-hint">昵称用于标识你的点歌记录</text>
+      <input
+        class="nickname-input"
+        placeholder="输入你的昵称"
+        placeholder-class="input-placeholder"
+        value="{{nickname}}"
+        bindinput="onNicknameInput"
+        maxlength="12"
+        focus="{{showInput}}"
+      />
+      <view class="modal-btns">
+        <view class="modal-btn cancel" bindtap="cancelInput">取消</view>
+        <view class="modal-btn confirm" bindtap="confirmNickname">确认进入</view>
+      </view>
+    </view>
+  </view>
+</view>

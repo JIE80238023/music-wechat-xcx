@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 蓝牙符文 ⴖ -->
+  <polyline points="5 9 2 12 5 15"/>
+  <polyline points="19 9 22 12 19 15"/>
+  <line x1="2" y1="12" x2="22" y2="12"/>
+  <polyline points="10 4 14 12 10 20"/>
+</svg>

@@ -1,0 +1,23 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/host/host",
+    "pages/client/client"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#12121f",
+    "navigationBarTitleText": "点歌台",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#12121f"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "permission": {
+    "scope.bluetooth": {
+      "desc": "需要蓝牙权限以连接音箱播放音乐"
+    }
+  },
+  "requiredBackgroundModes": ["audio"]
+}

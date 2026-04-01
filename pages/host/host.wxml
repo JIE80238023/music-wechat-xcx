@@ -1,0 +1,269 @@
+<!-- pages/host/host.wxml -->
+<view class="host-page">
+
+  <!-- 模糊背景 -->
+  <view class="bg-blur" wx:if="{{currentSong && currentSong.picUrl}}" style="background-image:url('{{currentSong.picUrl}}')"></view>
+  <view class="bg-overlay"></view>
+
+  <!-- ══ 顶部栏 ══ -->
+  <view class="top-bar">
+
+    <!-- 蓝牙按钮 -->
+    <view class="bt-btn {{btConnected ? 'bt-on' : ''}}" bindtap="{{btConnected ? 'disconnectBt' : 'openBtPanel'}}">
+      <view class="bt-icon-wrap">
+        <image
+          class="icon-svg"
+          src="{{btConnected ? '/images/bt_on.svg' : '/images/bt_off.svg'}}"
+          mode="aspectFit"
+        />
+      </view>
+      <text class="bt-label">{{btConnected ? btDeviceName : '音箱'}}</text>
+      <view class="bt-dot {{btConnected ? 'on' : 'off'}}"></view>
+    </view>
+
+    <text class="top-title">主控台</text>
+
+    <!-- 清空按钮 -->
+    <view class="icon-btn" bindtap="clearQueue">
+      <image class="icon-svg" src="/images/ic_trash.svg" mode="aspectFit"/>
+    </view>
+
+  </view>
+
+  <!-- ══ 封面 ══ -->
+  <view class="cover-section">
+    <view class="cover-outer-ring">
+      <view class="cover-wrap" style="transform: rotate({{coverRotate}}deg)">
+        <image
+          class="cover-img"
+          src="{{currentSong && currentSong.picUrl ? currentSong.picUrl : '/images/default_cover.png'}}"
+          mode="aspectFill"
+        />
+        <view class="cover-center-dot"></view>
+      </view>
+    </view>
+    <view class="song-info">
+      <text class="song-name">{{currentSong ? currentSong.name : '暂无播放'}}</text>
+      <text class="song-artist">{{currentSong ? currentSong.artist : '在搜索页点歌后开始播放'}}</text>
+    </view>
+  </view>
+
+  <!-- ══ 进度条 ══ -->
+  <view class="progress-section">
+    <text class="time-text">{{currentTimeStr}}</text>
+    <slider
+      class="progress-slider"
+      value="{{progress}}"
+      min="0" max="100" step="0.1"
+      activeColor="#7c6af7"
+      backgroundColor="rgba(255,255,255,0.12)"
+      block-color="#ffffff"
+      block-size="12"
+      bindchange="onProgressChange"
+    />
+    <text class="time-text">{{durationStr}}</text>
+  </view>
+
+  <!-- ══ 播放控制（统一 SVG 图标） ══ -->
+  <view class="controls">
+
+    <!-- 上一首 -->
+    <view class="ctrl-btn" bindtap="playPrev">
+      <image class="ctrl-svg" src="/images/ic_prev.svg" mode="aspectFit"/>
+    </view>
+
+    <!-- 播放/暂停 -->
+    <view class="play-btn {{isPlaying ? 'playing' : ''}}" bindtap="togglePlay">
+      <image class="play-svg {{isPlaying ? 'pause-icon' : 'play-icon'}}"
+             src="{{isPlaying ? '/images/ic_pause.svg' : '/images/ic_play.svg'}}"
+             mode="aspectFit"/>
+    </view>
+
+    <!-- 下一首 -->
+    <view class="ctrl-btn" bindtap="playNext">
+      <image class="ctrl-svg" src="/images/ic_next.svg" mode="aspectFit"/>
+    </view>
+
+  </view>
+
+  <!-- ══ 标签栏（3个：搜索 / 队列 / 歌词） ══ -->
+  <view class="tab-bar">
+    <view class="tab-item {{activeTab === 'search' ? 'active' : ''}}" bindtap="switchTab" data-tab="search">
+      <image class="tab-icon" src="/images/ic_search.svg" mode="aspectFit"/>
+      <text>搜歌</text>
+    </view>
+    <view class="tab-item {{activeTab === 'queue' ? 'active' : ''}}" bindtap="switchTab" data-tab="queue">
+      <image class="tab-icon" src="/images/ic_queue.svg" mode="aspectFit"/>
+      <text>队列 ({{queue.length}})</text>
+    </view>
+    <view class="tab-item {{activeTab === 'lyric' ? 'active' : ''}}" bindtap="switchTab" data-tab="lyric">
+      <image class="tab-icon" src="/images/ic_lyric.svg" mode="aspectFit"/>
+      <text>歌词</text>
+    </view>
+  </view>
+
+  <!-- ══ 搜索页 ══ -->
+  <view class="tab-content" wx:if="{{activeTab === 'search'}}">
+    <!-- 搜索栏 -->
+    <view class="search-row">
+      <view class="search-input-wrap">
+        <image class="search-icon-img" src="/images/ic_search.svg" mode="aspectFit"/>
+        <input
+          class="search-input"
+          placeholder="搜索歌曲、歌手、专辑"
+          placeholder-class="search-ph"
+          value="{{keyword}}"
+          bindinput="onKeywordInput"
+          bindconfirm="onSearchConfirm"
+          confirm-type="search"
+        />
+      </view>
+      <picker mode="selector" range="{{sources}}" range-key="label" value="{{sourceIndex}}" bindchange="onSourceChange">
+        <view class="source-tag">
+          <text>{{sources[sourceIndex].label}}</text>
+          <text class="tag-arrow">▾</text>
+        </view>
+      </picker>
+    </view>
+    <view class="search-submit" bindtap="doSearch">
+      <image class="submit-icon" src="/images/ic_search.svg" mode="aspectFit"/>
+      <text>搜索</text>
+    </view>
+
+    <!-- 结果 -->
+    <scroll-view class="search-scroll" scroll-y bindscrolltolower="loadMore">
+      <view wx:if="{{!searching && searchResults.length === 0}}" class="empty-tip">
+        <text class="empty-icon">🎵</text>
+        <text class="empty-text">搜索你想听的歌</text>
+      </view>
+      <view wx:if="{{searching && searchResults.length === 0}}" class="loading-wrap">
+        <view class="loading-dots">
+          <view class="dot"></view><view class="dot"></view><view class="dot"></view>
+        </view>
+      </view>
+      <view class="result-item" wx:for="{{searchResults}}" wx:key="{{item.id}}_{{index}}">
+        <image class="result-cover" src="{{item.picUrl || '/images/default_cover.png'}}" mode="aspectFill" lazy-load/>
+        <view class="result-info">
+          <text class="result-name">{{item.name}}</text>
+          <text class="result-sub">{{item.artist}} · {{item.album}}</text>
+        </view>
+        <view class="add-btn" bindtap="addSong" data-song="{{item}}">
+          <image class="add-svg" src="/images/ic_add.svg" mode="aspectFit"/>
+        </view>
+      </view>
+      <view wx:if="{{!searching && !hasMore && searchResults.length > 0}}" class="list-end">
+        <text>— 已显示全部 —</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ══ 队列 ══ -->
+  <view class="tab-content" wx:if="{{activeTab === 'queue'}}">
+    <!-- 队列头部：排序 -->
+    <view class="queue-header" wx:if="{{queue.length > 1}}">
+      <text class="queue-count">共 {{queue.length}} 首</text>
+      <view class="sort-btn" bindtap="toggleSort">
+        <image class="sort-icon" src="/images/ic_sort.svg" mode="aspectFit"/>
+        <text class="sort-text">{{sortBy === 'votes' ? '按投票' : '默认顺序'}}</text>
+      </view>
+    </view>
+    <scroll-view class="queue-scroll" scroll-y>
+    <view wx:if="{{queue.length === 0}}" class="empty-tip">
+      <text class="empty-icon">🎵</text>
+      <text class="empty-text">队列为空，去搜歌吧</text>
+    </view>
+    <view
+      class="queue-item {{index === currentIndex ? 'playing' : ''}} {{item.pinned ? 'pinned' : ''}}"
+      wx:for="{{queue}}"
+      wx:key="{{item.id}}_{{index}}"
+      bindtap="playSongAt"
+      data-index="{{index}}"
+    >
+      <view class="queue-num">
+        <text wx:if="{{index === currentIndex && isPlaying}}" class="playing-dot">▶</text>
+        <text wx:else class="num-text">{{index + 1}}</text>
+      </view>
+      <image class="queue-cover" src="{{item.picUrl || '/images/default_cover.png'}}" mode="aspectFill"/>
+      <view class="queue-info">
+        <text class="queue-name">{{item.name}}</text>
+        <view class="queue-meta">
+          <text class="queue-artist">{{item.artist}}</text>
+          <view class="pin-badge" wx:if="{{item.pinned}}"><text>📌 置顶</text></view>
+          <view class="vote-badge" wx:if="{{item.votes > 0}}"><text>👍 {{item.votes}}</text></view>
+        </view>
+      </view>
+      <view class="queue-actions">
+        <view class="action-btn pin-btn" catchtap="pinSong" data-index="{{index}}" wx:if="{{index !== currentIndex && !item.pinned}}">
+          <image class="action-svg" src="/images/ic_pin.svg" mode="aspectFit"/>
+        </view>
+        <view class="action-btn del-btn" catchtap="removeSong" data-index="{{index}}">
+          <view class="del-btn-inner">
+            <image class="action-svg del-svg" src="/images/ic_close.svg" mode="aspectFit"/>
+          </view>
+        </view>
+      </view>
+    </view>
+    </scroll-view>
+  </view>
+
+  <!-- ══ 歌词 ══ -->
+  <scroll-view
+    class="tab-content lyric-scroll"
+    scroll-y
+    wx:if="{{activeTab === 'lyric'}}"
+    scroll-into-view="lyric_{{currentLyricIndex}}"
+  >
+    <view wx:if="{{lyrics.length === 0}}" class="empty-tip">
+      <text class="empty-icon">📝</text>
+      <text class="empty-text">暂无歌词</text>
+    </view>
+    <view
+      class="lyric-line {{index === currentLyricIndex ? 'active' : ''}}"
+      wx:for="{{lyrics}}"
+      wx:key="index"
+      id="lyric_{{index}}"
+    >
+      <text class="lyric-text">{{item.text}}</text>
+      <text class="lyric-trans" wx:if="{{tlyrics[index]}}">{{tlyrics[index].text}}</text>
+    </view>
+  </scroll-view>
+
+  <!-- ══ 蓝牙面板 ══ -->
+  <view class="bt-panel-mask" wx:if="{{showBtPanel}}" bindtap="closeBtPanel">
+    <view class="bt-panel" catchtap="noop">
+      <view class="bt-panel-drag"></view>
+      <view class="bt-panel-header">
+        <view class="bt-panel-title-row">
+          <image class="bt-panel-icon" src="/images/bt_on.svg" mode="aspectFit"/>
+          <text class="bt-panel-title">连接蓝牙音箱</text>
+        </view>
+        <view class="scan-btn {{btScanning ? 'scanning' : ''}}" bindtap="startBtScan">
+          <text>{{btScanning ? '扫描中…' : '开始扫描'}}</text>
+        </view>
+      </view>
+      <scroll-view class="bt-device-list" scroll-y>
+        <view wx:if="{{btDevices.length === 0}}" class="bt-empty">
+          <image class="bt-empty-icon" src="/images/bt_off.svg" mode="aspectFit"/>
+          <text>{{btScanning ? '正在搜索附近设备…' : '点击"开始扫描"搜索设备'}}</text>
+        </view>
+        <view
+          class="bt-device-item"
+          wx:for="{{btDevices}}"
+          wx:key="deviceId"
+          bindtap="connectBtDevice"
+          data-device="{{item}}"
+        >
+          <view class="bt-device-icon-wrap">
+            <image class="bt-device-svg" src="/images/ic_speaker.svg" mode="aspectFit"/>
+          </view>
+          <view class="bt-device-info">
+            <text class="bt-device-name">{{item.name || '未知设备'}}</text>
+            <text class="bt-device-id">{{item.deviceId}}</text>
+          </view>
+          <image class="bt-arrow-svg" src="/images/ic_chevron.svg" mode="aspectFit"/>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+</view>

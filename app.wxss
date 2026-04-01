@@ -1,0 +1,61 @@
+/* app.wxss - 全局样式 */
+page {
+  background-color: #12121f;
+  color: #ffffff;
+  font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  box-sizing: border-box;
+}
+
+/* 通用卡片 */
+.card {
+  background: rgba(255,255,255,0.06);
+  border-radius: 16rpx;
+  border: 1rpx solid rgba(255,255,255,0.08);
+  padding: 24rpx;
+}
+
+/* 通用按钮 */
+.btn-primary {
+  background: linear-gradient(135deg, #7c6af7, #5b8af7);
+  color: #fff;
+  border-radius: 50rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  border: none;
+  padding: 0 40rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #7c6af7;
+  border-radius: 50rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  border: 2rpx solid #7c6af7;
+  padding: 0 40rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 文字截断 */
+.text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 渐变文字 */
+.gradient-text {
+  background: linear-gradient(135deg, #7c6af7, #5b8af7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
