@@ -438,15 +438,22 @@
 .queue-item {
   display: flex;
   align-items: center;
-  padding: 18rpx 0;
-  border-bottom: 1rpx solid rgba(255,255,255,0.05);
+  padding: 18rpx 20rpx;
   gap: 18rpx;
+  background: rgba(255,255,255,0.04);
+  border-radius: 20rpx;
+  margin-bottom: 12rpx;
+  border: 1rpx solid rgba(255,255,255,0.06);
+}
+.queue-item:active {
+  opacity: 0.75;
 }
 .queue-item.playing {
-  background: rgba(124,106,247,0.09);
-  border-radius: 16rpx;
-  padding: 18rpx 14rpx;
-  margin: 0 -14rpx;
+  background: rgba(124,106,247,0.13);
+  border-radius: 20rpx;
+  padding: 18rpx 20rpx;
+  margin-bottom: 12rpx;
+  border: 1rpx solid rgba(124,106,247,0.3);
 }
 .queue-item.pinned .queue-name { color: #f7c96a; }
 .queue-num { width: 44rpx; text-align: center; flex-shrink: 0; }
